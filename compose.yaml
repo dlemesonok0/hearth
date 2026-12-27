@@ -1,0 +1,12 @@
+services:
+  hearth:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${BIND_IP:-127.0.0.1}:3000:3000"
+    volumes:
+      - hearth-data:/data
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  hearth-data:
