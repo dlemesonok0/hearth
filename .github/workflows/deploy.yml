@@ -24,7 +24,7 @@ jobs:
 
       - name: Test and build
         run: |
-          docker run --rm -v "$PWD:/app:ro" -w /app node:22-alpine sh -c 'npm test && node --check public/app.js'
+          docker run --rm -e DATA_DIR=/tmp/hearth-test-data -v "$PWD:/app:ro" -w /app node:22-alpine sh -c 'npm test && node --check public/app.js'
           docker build --tag "hearth:$GITHUB_SHA" .
 
       - name: Deploy over SSH
