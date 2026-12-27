@@ -1,0 +1,46 @@
+name: Deploy Hearth
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hearth-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Test and build
+        run: |
+          docker run --rm -v "$PWD:/app:ro" -w /app node:22-alpine sh -c 'npm test && node --check public/app.js'
+          docker build --tag "hearth:$GITHUB_SHA" .
+
+      - name: Deploy over SSH
+        env:
+          SSH_KEY: ${{ secrets.HEARTH_DEPLOY_KEY }}
+          SSH_HOST_KEY: ${{ vars.HEARTH_SSH_HOST_KEY }}
+          SSH_HOST: ${{ vars.HEARTH_SSH_HOST }}
+        run: |
+          set -euo pipefail
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf "$ssh_dir"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$SSH_HOST_KEY" > "$ssh_dir/known_hosts"
+          docker save "hearth:$GITHUB_SHA" | gzip | ssh -T \
+            -i "$ssh_dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_dir/known_hosts" \
+            -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 \
+            "root@$SSH_HOST" "deploy $GITHUB_SHA"

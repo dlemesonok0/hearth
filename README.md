@@ -15,6 +15,12 @@ npm start
 
 ## Docker на сервере
 
+Изменения в `main` автоматически развёртываются через **Deploy Hearth** в GitHub Actions. Workflow запускает тесты, собирает Docker-образ и передаёт его на сервер по SSH. Ручной повтор доступен во вкладке Actions для ветки `main`. Compose проверяет `/api/state` и при неудачном обновлении запускает предыдущий образ. Настройки хранятся в Docker-томе `hearth_hearth-data`.
+
+На сервере используются `/opt/hearth/compose.yaml` и `/opt/hearth/deploy.sh` из каталога `deploy/`. При изменении этих файлов обнови их на сервере. Привязку порта можно задать в `/opt/hearth/.env`. В GitHub Actions адрес и закреплённый публичный ключ SSH-сервера заданы переменными `HEARTH_SSH_HOST` и `HEARTH_SSH_HOST_KEY`, закрытый ключ деплоя хранится в секрете `HEARTH_DEPLOY_KEY`.
+
+Для ручного запуска из исходников:
+
 ```sh
 docker compose up -d --build
 ```
