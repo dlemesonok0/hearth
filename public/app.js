@@ -25,6 +25,20 @@ document.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{dirty=true;$(
 $('controls').oninput=()=>{dirty=true;$('volume-label').textContent=`${$('volume').value}%`};
 $('controls').onsubmit=async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{await patch({mood:$('moods').dataset.value,scene:$('scene').value,city:$('city-input').value,timezone:$('timezone').value,latitude:Number($('latitude').value),longitude:Number($('longitude').value),volume:Number($('volume').value),sound:$('sound-input').checked,metrics:[...document.querySelectorAll('.metric-edit')].map(row=>Object.fromEntries([...row.querySelectorAll('input')].map(input=>[input.dataset.key,input.value])))});dirty=false;await startAudio();closePanel();loadWeather(true);notify('Атмосфера сохранена')}catch(err){notify(err.message)}finally{button.disabled=false}};
 $('settings').onclick=openPanel;$('close').onclick=closePanel;$('panel').addEventListener('cancel',()=>{if(location.pathname==='/control')history.replaceState(null,'','/')});
+$('show-search').oninput=e=>e.stopPropagation();
+try {
+  $('show-search').checked=localStorage.getItem('hearth.showSearch')!=='false';
+} catch {}
+$('search').hidden=!$('show-search').checked;
+$('show-search').onchange=()=>{
+  const visible=$('show-search').checked;
+  $('search').hidden=!visible;
+  try {
+    localStorage.setItem('hearth.showSearch',String(visible));
+  } catch {
+    notify('Браузер не смог запомнить настройку поиска');
+  }
+};
 $('hide').onclick=()=>{document.body.classList.add('hidden-ui');$('restore').hidden=false};$('restore').onclick=()=>{document.body.classList.remove('hidden-ui');$('restore').hidden=true};
 let wake;
 async function keepAwake(){try{if('wakeLock'in navigator)wake=await navigator.wakeLock.request('screen')}catch{}}
