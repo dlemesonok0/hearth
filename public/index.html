@@ -3,9 +3,14 @@
 <body><canvas id="world" aria-hidden="true"></canvas><div class="vignette"></div>
 <main id="dashboard"><header><a class="brand" href="/">h<span>ea</span>rth<i>●</i></a><div class="topright"><span id="connection">ДОМА ХОРОШО</span><button id="settings" aria-label="Настройки">⚙</button><button id="fullscreen" aria-label="На весь экран">⛶</button></div></header>
 <section class="hero"><div class="eyebrow" id="greeting">ВРЕМЯ ВЫДОХНУТЬ</div><time id="clock">--:--</time><div id="date"></div><div class="weatherline"><span id="weather">Загружаем погоду…</span><span class="divider">/</span><span id="city">ТОМСК</span></div></section>
+<form id="search" role="search" action="/search" method="get" hidden>
+  <input type="search" name="q" aria-label="Поиск в Google" placeholder="Поиск в Google" required>
+  <button type="submit">Найти</button>
+</form>
 <section class="bottom"><div class="scene-caption"><span class="live-dot"></span><span id="scene-caption">ТИШИНА В ГОРАХ</span><span id="mood-caption">уютный вечер</span></div><div class="metrics" id="metrics"></div><footer><span id="weather-detail">Пусть всё идёт своим чередом.</span><div><button id="sound">♫ Звук выключен</button><button id="hide">Скрыть интерфейс</button></div></footer></section></main>
 <button id="restore" hidden>Показать часы</button><div id="notice" role="status"></div>
 <dialog id="panel"><form id="controls"><div class="panel-head"><div><div class="eyebrow">ТВОЁ ПРОСТРАНСТВО</div><h1>Как ты сегодня?</h1></div><button type="button" id="close" aria-label="Закрыть">×</button></div>
+<label class="check"><input id="show-search" type="checkbox" checked> Показывать поиск на этом устройстве</label>
 <p class="muted">Атмосфера меняется на всех домашних экранах.</p>
 <label>Настроение</label><div class="choices" id="moods"><button type="button" data-mood="cozy">◉ Уютно</button><button type="button" data-mood="calm">≈ Спокойно</button><button type="button" data-mood="blue">☂ Меланхолия</button><button type="button" data-mood="energy">✦ Энергия</button></div>
 <label for="scene">Сцена</label><select id="scene"><option value="auto">По реальной погоде</option><option value="clear">Тихие горы</option><option value="rain">Дождь</option><option value="snow">Снег</option><option value="fire">У костра</option></select>

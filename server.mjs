@@ -20,9 +20,16 @@ export function validate(input){
 }
 let cache=null,cacheKey='',cacheAt=0,queue=Promise.resolve();
 const json=(res,status,obj)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(obj))};
-const server=http.createServer(async(req,res)=>{
+export const server=http.createServer(async(req,res)=>{
  try{
  const url=new URL(req.url,'http://localhost');
+ if(url.pathname==='/search'&&req.method==='GET'){
+ const query=url.searchParams.get('q')?.trim();
+ const destination=new URL('https://www.google.com/search');
+ if(query)destination.searchParams.set('q',query);
+ res.writeHead(303,{'Location':query?destination.href:'/','Cache-Control':'no-store','Referrer-Policy':'no-referrer'});
+ return res.end();
+ }
  if(url.pathname==='/api/state'&&req.method==='GET')return json(res,200,state);
  if(url.pathname==='/api/state'&&req.method==='PATCH'){
  let body='';for await(const chunk of req){body+=chunk;if(body.length>16000)return json(res,413,{error:'Слишком большой запрос'})}
